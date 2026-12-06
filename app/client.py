@@ -8,7 +8,7 @@ API_URL = "http://127.0.0.1:8000/predict"
 def main():
 
     payload = {
-        "flow_rate": 60.0,
+        "flow_rate": 20.0,
     }
 
     response = httpx.post(
