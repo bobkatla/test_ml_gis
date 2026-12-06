@@ -3,7 +3,25 @@ name: CI
 
 on:
   push:
+    paths:
+      - 'src/**'
+      - 'app/**'
+      - 'tests/**'
+      - '.github/workflows/**'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.python-version'
+
   pull_request:
+    paths:
+      - 'src/**'
+      - 'app/**'
+      - 'tests/**'
+      - '.github/workflows/**'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.python-version'
+
   workflow_dispatch:
 
 permissions:
