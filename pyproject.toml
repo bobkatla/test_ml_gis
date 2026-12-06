@@ -1,0 +1,16 @@
+[project]
+name = "test-ml-gis"
+version = "0.1.0"
+description = "Test project with ML deployment"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.165.2",
+    "torch>=2.15.0",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
