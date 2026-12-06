@@ -1,2 +1,10 @@
 **/__pycache__
 **/artifacts
+
+.venv/
+__pycache__/
+*.pyc
+
+.pytest_cache/
+.coverage
+htmlcov/

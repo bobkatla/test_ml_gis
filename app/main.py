@@ -1,5 +1,6 @@
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 
@@ -7,51 +8,59 @@ from src.api.schemas import (
     PredictionRequest,
     PredictionResponse,
 )
-from src.api.service import PredictionService
 
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-
-    # Startup
-    app.state.prediction_service = PredictionService()
-
-    print("ML model loaded successfully.")
-
-    yield
-
-    # Shutdown
-    del app.state.prediction_service
-
-    print("ML model released.")
-
-
-app = FastAPI(
-    title="Testing LR Prediction API",
-    description="Predict filling time from injection flow rate.",
-    version="0.1.0",
-    lifespan=lifespan,
+from src.api.service import (
+    MODEL_PATH,
+    PredictionService,
 )
 
 
-@app.get("/health")
-def health():
-    return {"status": "healthy"}
+def create_app(
+    model_path: Path = MODEL_PATH,
+) -> FastAPI:
 
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
 
-@app.post(
-    "/predict",
-    response_model=PredictionResponse,
-)
-def predict(
-    data: PredictionRequest,
-    request: Request,
-) -> PredictionResponse:
+        app.state.prediction_service = PredictionService(
+            model_path=model_path,
+        )
 
-    service = request.app.state.prediction_service
+        try:
+            yield
 
-    prediction = service.predict(data.flow_rate)
+        finally:
+            del app.state.prediction_service
 
-    return PredictionResponse(
-        predicted_fill_time=prediction,
+    app = FastAPI(
+        title="Injection Moulding Prediction API",
+        version="0.1.0",
+        lifespan=lifespan,
     )
+
+    @app.get("/health")
+    def health():
+
+        return {"status": "healthy"}
+
+    @app.post(
+        "/predict",
+        response_model=PredictionResponse,
+    )
+    def predict(
+        data: PredictionRequest,
+        request: Request,
+    ) -> PredictionResponse:
+
+        service = request.app.state.prediction_service
+
+        prediction = service.predict(data.flow_rate)
+
+        return PredictionResponse(
+            predicted_fill_time=prediction,
+        )
+
+    return app
+
+
+app = create_app()
