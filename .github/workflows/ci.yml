@@ -31,5 +31,11 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked --dev
 
-      - name: Run tests
-        run: uv run --locked python -m pytest -v
+      - name: Run tests with coverage
+        run: |
+          uv run --locked python -m pytest \
+            --cov=src \
+            --cov=main \
+            --cov-branch \
+            --cov-report=term-missing \
+            -v
